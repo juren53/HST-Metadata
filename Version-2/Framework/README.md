@@ -82,6 +82,7 @@ When you create a new batch, HPM generates this directory structure automaticall
 - [`docs/GLOSSARY.md`](docs/GLOSSARY.md) - Glossary of framework terminology
 - [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) - Data dictionary for metadata fields
 - [`docs/PROCEDURE_HPM-download-specific-version.md`](docs/PROCEDURE_HPM-download-specific-version.md) - How to download a specific version
+- [`docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md`](docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md) - **DRAFT** contingency procedure for embedding metadata manually (GUI) or semi-automatically (CLI) when HPM is unavailable
 - [`launcher/LAUNCHER_README.md`](launcher/LAUNCHER_README.md) - HPM Launcher documentation (WinPython)
 
 ---
