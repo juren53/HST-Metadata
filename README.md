@@ -18,7 +18,7 @@ Download `HPM.exe` from the latest release, place it where you want to run it fr
 
 ### Option 2: Run from Source (Python)
 
-For developers or users who prefer to run the Python source code directly. See [`INSTALLATION.md`](INSTALLATION.md) for full instructions.
+For developers or users who prefer to run the Python source code directly. See [`INSTALLATION.md`](Version-2/Framework/INSTALLATION.md) for full instructions.
 
 ## Using the Application
 
@@ -31,7 +31,7 @@ The main window has four areas:
 - **Configuration Tab** - Displays the current batch configuration
 - **Log Viewer** - Real-time log messages and processing output
 
-See [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) for a complete walkthrough.
+See [`docs/USER_GUIDE.md`](Version-2/Framework/docs/USER_GUIDE.md) for a complete walkthrough.
 
 ## Processing Steps
 
@@ -75,15 +75,15 @@ When you create a new batch, HPM generates this directory structure automaticall
 
 ## Documentation
 
-- [`INSTALLATION.md`](INSTALLATION.md) - Complete installation guide
-- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) - Step-by-step user guide for the GUI
-- [`docs/QUICKSTART.md`](docs/QUICKSTART.md) - Quick start reference
-- [`docs/CLI_REFERENCE.md`](docs/CLI_REFERENCE.md) - Command-line interface reference
-- [`docs/GLOSSARY.md`](docs/GLOSSARY.md) - Glossary of framework terminology
-- [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) - Data dictionary for metadata fields
-- [`docs/PROCEDURE_HPM-download-specific-version.md`](docs/PROCEDURE_HPM-download-specific-version.md) - How to download a specific version
-- [`Version-2/Framework/docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md`](Version-2/Framework/docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md) - **DRAFT** contingency procedure for embedding metadata manually (GUI) or semi-automatically (CLI) when HPM is unavailable
-- [`launcher/LAUNCHER_README.md`](launcher/LAUNCHER_README.md) - HPM Launcher documentation (WinPython)
+- [`INSTALLATION.md`](Version-2/Framework/INSTALLATION.md) - Complete installation guide
+- [`docs/USER_GUIDE.md`](Version-2/Framework/docs/USER_GUIDE.md) - Step-by-step user guide for the GUI
+- [`docs/QUICKSTART.md`](Version-2/Framework/docs/QUICKSTART.md) - Quick start reference
+- [`docs/CLI_REFERENCE.md`](Version-2/Framework/docs/CLI_REFERENCE.md) - Command-line interface reference
+- [`docs/GLOSSARY.md`](Version-2/Framework/docs/GLOSSARY.md) - Glossary of framework terminology
+- [`docs/DATA_DICTIONARY.md`](Version-2/Framework/docs/DATA_DICTIONARY.md) - Data dictionary for metadata fields
+- [`docs/PROCEDURE_HPM-download-specific-version.md`](Version-2/Framework/docs/PROCEDURE_HPM-download-specific-version.md) - How to download a specific version
+- [`docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md`](Version-2/Framework/docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md) - **DRAFT** contingency procedure for embedding metadata manually (GUI) or semi-automatically (CLI) when HPM is unavailable
+- [`launcher/LAUNCHER_README.md`](Version-2/Framework/launcher/LAUNCHER_README.md) - HPM Launcher documentation (WinPython)
 
 ---
 
