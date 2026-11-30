@@ -2,10 +2,10 @@
 
 ## D R A F T
 
-**Last updated:** 2026-11-30 1012 CST
+**Last updated:** 2026-11-30 1112 CST
 **Audience:** HSTL archivists and photo processors
 **Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x pipeline
-**Status:** Contingency procedure. Use only when HPM cannot be run.
+**Status:** Contingency procedure. To be used if or when HPM cannot be run.
 
 ---
 
