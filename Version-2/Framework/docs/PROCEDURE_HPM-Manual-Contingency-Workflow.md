@@ -2,8 +2,8 @@
 
 ## D R A F T
 
-**Last updated:** 2026-11-29 1016 CST
-**Audience:** HSTL archivists and photo-processing staff
+**Last updated:** 2026-11-30 1007 CST
+**Audience:** HSTL archivists and photo processors
 **Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x pipeline
 **Status:** Contingency procedure. Use only when HPM cannot be run.
 
@@ -45,7 +45,7 @@ metadata-embedded TIFFs and watermarked JPEGs. HPM needs several things to run:
 
 Any of these can stop being available. A network security policy might block Python or
 unsigned executables. A library update might break HPM. HSTL or NARA policy might change
-in a way that rules out HPM. This document lets staff produce the **same deliverables
+in a way that rules out HPM. This document lets archivists and photo processors produce the **same deliverables
 by hand or with simple scripts** if that happens.
 
 It has a second purpose: each step below begins with **"What HPM does"**, a plain
@@ -203,7 +203,7 @@ A date is **invalid**, and the next source is tried, if:
 Excel often stores numbers like `1947` as `1947.0`. Treat that as `1947`.
 
 **Record every partial and placeholder date in the batch log.** HPM reports these so
-catalogers can review them.
+an archivist or photo processor can review them.
 
 ---
 
