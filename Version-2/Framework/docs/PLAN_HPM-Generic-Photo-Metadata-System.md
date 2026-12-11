@@ -2,7 +2,7 @@
 
 ## D R A F T — for review by HSTL archivists and management
 
-**Last updated:** 2026-12-11 1053 CST
+**Last updated:** 2026-12-11 1057 CST
 **Tracking issue:** [#59 — Develop plan to create a generic photo metadata system based on HPM](https://github.com/juren53/HST-Metadata/issues/59)
 **Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x
 **Status:** Proposal only. No development work starts until HSTL archivists and management approve it.
@@ -137,6 +137,16 @@ A review of the v1.9.3 source found the following HSTL-specific items. They fall
 
 Most of HPM already works for any institution: the 8-step pipeline, batch management, TIFF bit-depth conversion, Unicode and mojibake cleanup, JPEG conversion and resizing, the watermarking engine itself, logging, themes and the delivery package. These need no change beyond the items above.
 
+### 4.6 Embedded thumbnail image (HSTL's AV workflow)
+
+HSTL's AV Archives workflow also embeds a **thumbnail image** in each file as metadata. HSTL uses a photograph of **Harry S. Truman at the podium**, with "Harry S. Truman Library" printed across the bottom. The accession number is drawn onto each copy before it is embedded. This is currently done by the companion HSTL Audio framework (`HST-Metadata-Audio` repository, Step 4, "Album Art Embedding"). Its default image is `assets/TrumanSpeakingAlbumArt_ArialYellow.png`. HPM's photo steps do not embed this image.
+
+The thumbnail is part of HSTL's identity, in the same way as the Credit line and the watermark:
+
+- **It stays with HSTL.** The Truman-at-the-podium image is used only by the HSTL profile. It is not shipped with the generic edition.
+- **Each library makes its own.** Another Presidential Library needs to develop its own thumbnail image, for example a well-known photograph of its President with the library's name, and must hold the rights to use it. The profile records which image to use (section 5.1). The program adds the accession number to it as it does today.
+- **A placeholder in the generic edition.** The generic edition includes a plain placeholder image that clearly says it should be replaced, so that no library publishes files with a blank thumbnail or another library's image by mistake.
+
 ---
 
 ## 5. Proposed approach: an institution profile
@@ -152,6 +162,7 @@ An **institution profile** is one human-readable settings file (YAML, the format
 | Metadata defaults | Credit line; whether Credit always uses the profile value (HSTL's current behavior) or the spreadsheet's value when one is present |
 | Spreadsheet mapping | Marker text for the label row (for HSTL, `HST - DRUPAL FIELDS`), the column-label → IPTC field table, required headers, date source columns |
 | Restriction and watermark | Which field to check, which words mean "restricted" or "unrestricted", watermark image file, default opacity |
+| Thumbnail image | The image embedded as a thumbnail (for HSTL, Truman at the podium; see section 4.6), plus the font, color and position of the accession number drawn on it |
 | Support links | Where to check for updates, user guide, issue tracker (or none) |
 
 The HSTL profile would contain exactly the values the program uses today. That is what makes the guarantee in section 3 possible.
@@ -181,6 +192,8 @@ watermark:
   unrestricted_words: ["unrestricted"]
   image: "Copyright_Watermark.png"
   default_opacity: 0.30
+thumbnail:
+  image: "TrumanSpeakingAlbumArt_ArialYellow.png"   # HST at the podium
 ```
 
 ### 5.2 Where it is stored
@@ -246,7 +259,7 @@ Each phase is approved, built, compared against the reference batch (section 3) 
 | **1. Groundwork** | Add the institution profile with HSTL values built in. Move names, default paths and the settings key behind it. Add the automated output comparison and the fictional-library test profile to the test suite (section 3.2) | None | Small to medium |
 | **2. Metadata policy** | Move the Credit line, spreadsheet mapping, required headers, date columns and restriction/watermark rules into the profile. Save a profile copy with each new batch | None. Output must be identical | Medium |
 | **3. Setup and Preferences** | First-time setup screen, Edit > Preferences dialog, profile import/export, spreadsheet validation | A new Preferences menu item | Medium |
-| **4. Generic edition** | Neutral product name and icon for non-HSTL installs, generic documentation and quick start, sample profile and spreadsheet, configurable update and help links | None. HSTL keeps its name | Medium |
+| **4. Generic edition** | Neutral product name and icon for non-HSTL installs, generic documentation and quick start, sample profile and spreadsheet, a placeholder thumbnail image (section 4.6), configurable update and help links | None. HSTL keeps its name | Medium |
 | **5. Pilot** | One other Presidential Library trials the generic edition on a small batch and gives feedback | None | Depends on the pilot library |
 
 HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: the mapping and Credit line could then be changed without a code release, if HSTL's catalog fields ever change.
@@ -262,7 +275,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 | Other libraries' spreadsheets look very different from HSTL's (for example, a different catalog system or no label row) | Find out early (section 10, Q4). The mapping-from-sample-spreadsheet option and the configurable label-row marker are meant to cover this. Some layouts may need a later enhancement |
 | HSTL staff become the help desk for other libraries | Agree on support boundaries before any outside release (section 10, Q2) |
 | NARA IT or security approval rules differ between libraries (for example, unsigned executables or ExifTool installation) | Document requirements. HPM's existing portable and installer options are already designed for restricted Windows environments |
-| Watermark artwork or HSTL wording ends up in another library's images | The HSTL watermark image and Credit line are used only by the HSTL profile. The generic edition ships with no institution artwork |
+| Watermark artwork, the Truman thumbnail or HSTL wording ends up in another library's files | The HSTL watermark image, the Truman-at-the-podium thumbnail and the Credit line are used only by the HSTL profile. The generic edition ships with no institution artwork |
 
 ---
 
@@ -281,6 +294,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 6. **Profile lock.** Should HSTL's profile be locked (read-only in Preferences), or editable by processors?
 7. **Credit line rule.** Today Credit is always "Harry S. Truman Library", whatever the spreadsheet says. Should that stay HSTL's rule? (It will remain the default either way.)
 8. **What generalizes.** Which HSTL practices are worth offering to other libraries as recommended defaults (for example, the restriction wording and the watermark rule), and which are purely local?
+9. **Thumbnail guidance.** What advice should HSTL give other libraries on choosing their own thumbnail image (for example, size, the rights needed and the placement of the library name)?
 
 ---
 
