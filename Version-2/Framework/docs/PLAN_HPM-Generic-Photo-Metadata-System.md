@@ -2,7 +2,7 @@
 
 ## D R A F T — for review by HSTL archivists and management
 
-**Last updated:** 2026-12-11 1037 CST
+**Last updated:** 2026-12-11 1053 CST
 **Tracking issue:** [#59 — Develop plan to create a generic photo metadata system based on HPM](https://github.com/juren53/HST-Metadata/issues/59)
 **Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x
 **Status:** Proposal only. No development work starts until HSTL archivists and management approve it.
@@ -14,6 +14,8 @@
 1. [Summary](#1-summary)
 2. [Goals and non-goals](#2-goals-and-non-goals)
 3. [The HSTL guarantee](#3-the-hstl-guarantee)
+   - 3.1 [Compiled HPM.exe as the HSTL baseline and isolation boundary](#31-compiled-hpmexe-as-the-hstl-baseline-and-isolation-boundary)
+   - 3.2 [The HPM test suite as the safety net](#32-the-hpm-test-suite-as-the-safety-net)
 4. [Where HPM is HSTL-specific today](#4-where-hpm-is-hstl-specific-today)
 5. [Proposed approach: an institution profile](#5-proposed-approach-an-institution-profile)
 6. [First-time setup and Edit > Preferences](#6-first-time-setup-and-edit--preferences)
@@ -64,6 +66,28 @@ Every phase of this work must meet the following conditions before an HSTL relea
 3. **Same names and places.** HSTL keeps the "HSTL Photo Metadata Framework" name, `C:\Data\HSTL_Batches`, its existing batches and batch registry, saved preferences (theme, zoom, data location) and log locations.
 4. **HSTL can stay put.** HSTL can stay on the current v1.9.x release until the archivists have tested a new build and approved it. The contingency procedure (`PROCEDURE_HPM-Manual-Contingency-Workflow.md`) is unaffected.
 5. **Phase by phase.** Each phase ships separately and is approved separately, so a problem can be found and rolled back before the next phase starts.
+
+### 3.1 Compiled HPM.exe as the HSTL baseline and isolation boundary
+
+HSTL processors run **HPM.exe**, a single compiled (PyInstaller) program published as a versioned GitHub Release (currently **v1.9.3**, released 2026-04-14). A compiled HPM.exe is self-contained: its program code, Python libraries and watermark image are fixed when it is built. Later changes to the source code, including all of the work in this plan, cannot change a copy of HPM.exe that is already installed. That makes the compiled program the main way to keep HSTL's baseline fixed and HSTL isolated from the generic system:
+
+1. **Freeze the baseline.** At Phase 0, the current HSTL release (v1.9.3 HPM.exe) is named the **HSTL baseline**. A copy of it, with its SHA-256 checksum, is archived in a location HSTL controls, in addition to the copy on GitHub Releases.
+2. **HSTL keeps running the baseline.** All generic-system work happens on a separate development branch. HSTL workstations keep running the baseline HPM.exe, and the generic work never reaches them. HPM only checks for updates when a user chooses Help > Check for Updates, so nothing is replaced automatically.
+3. **Separate builds for HSTL and the generic system.** The generic edition is compiled as a separately named executable and published under its own release names, so HSTL staff cannot download it by mistake. HSTL releases continue as HPM.exe.
+4. **The baseline is the yardstick.** The "same output" check above compares the reference batch processed by the baseline HPM.exe with the same batch processed by a candidate HSTL build.
+5. **Upgrade only on approval, with instant rollback.** HSTL moves to a new HPM.exe only after the archivists approve it. The previous executable is kept, so going back means running the earlier HPM.exe. No reinstallation or data conversion is needed.
+
+The planned Sigstore signing of release executables (`notes/PLAN_HPM-Sigstore-GitHub-implementation.md`) would add a way to confirm that a given HPM.exe is the approved build.
+
+### 3.2 The HPM test suite as the safety net
+
+HPM already has an automated test suite in `tests/`, with unit, integration, GUI and acceptance tests (about 780 tests in all). The acceptance tests were run against the v1.9.3 release and all 66 passed (`tests/acceptance/REPORT_HPM-Acceptance-Test-v1.9.3-2026-04-15.md`). They cover the compiled HPM.exe itself (that it was built correctly, contains the libraries it needs and carries the right version number), the bundled watermark and ExifTool, Step 1 spreadsheet validation (including the `HST - DRUPAL FIELDS` row), Step 2 CSV conversion, Step 5 metadata embedding and Step 8 watermarking. Many of these tests already describe HSTL's current behavior, which makes the suite a ready-made check on the HSTL guarantee:
+
+1. **Record the baseline.** At Phase 0, the full suite is run against the baseline v1.9.3 HPM.exe and the report is archived with it. This records, test by test, what "correct for HSTL" means at the start of the project.
+2. **HSTL tests are locked.** The existing tests that describe HSTL behavior (spreadsheet layout, column mapping, Credit line, restriction and watermark rules) keep running, unchanged, against the built-in HSTL profile. If generic-system work changes how HSTL is handled, they fail. These tests may be added to, but not changed to make a build pass. Any change to them needs archivist sign-off.
+3. **Automate the "same output" check.** The reference-batch comparison in section 3 becomes a new acceptance test. It processes the reference batch with the baseline HPM.exe and with the candidate build, and reports any difference in embedded metadata or images. If the reference images cannot be published, the test reads them from a folder HSTL controls rather than from the repository.
+4. **Prove the separation.** New tests run the same pipeline with a test profile for a fictional library. They check that the test profile's values are used, and that nothing from HSTL (the Truman Library Credit line, the HSTL watermark, `C:\Data\HSTL_Batches`) appears in its output.
+5. **Release gate.** No HSTL HPM.exe is released unless the full suite passes. Its acceptance report is saved in `tests/acceptance/`, as was done for v1.8.7 and v1.9.3, and is given to the archivists with the build for approval.
 
 ---
 
@@ -218,8 +242,8 @@ Each phase is approved, built, compared against the reference batch (section 3) 
 
 | Phase | Scope | Change visible to HSTL | Size |
 |---|---|---|---|
-| **0. Review** | This plan is reviewed by HSTL archivists and management. Open decisions (section 10) are answered. A reference HSTL batch is chosen and its outputs are archived as the baseline | None | Small |
-| **1. Groundwork** | Add the institution profile with HSTL values built in. Move names, default paths and the settings key behind it. Add the automated output comparison | None | Small to medium |
+| **0. Review** | This plan is reviewed by HSTL archivists and management. Open decisions (section 10) are answered. The v1.9.3 HPM.exe is archived as the HSTL baseline (section 3.1). A reference HSTL batch is processed with it and the outputs are archived. The full test suite is run against it and the report is archived (section 3.2) | None | Small |
+| **1. Groundwork** | Add the institution profile with HSTL values built in. Move names, default paths and the settings key behind it. Add the automated output comparison and the fictional-library test profile to the test suite (section 3.2) | None | Small to medium |
 | **2. Metadata policy** | Move the Credit line, spreadsheet mapping, required headers, date columns and restriction/watermark rules into the profile. Save a profile copy with each new batch | None. Output must be identical | Medium |
 | **3. Setup and Preferences** | First-time setup screen, Edit > Preferences dialog, profile import/export, spreadsheet validation | A new Preferences menu item | Medium |
 | **4. Generic edition** | Neutral product name and icon for non-HSTL installs, generic documentation and quick start, sample profile and spreadsheet, configurable update and help links | None. HSTL keeps its name | Medium |
@@ -233,7 +257,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 
 | Risk | Mitigation |
 |---|---|
-| An HSTL output changes without anyone noticing | Automated comparison of every embedded tag and image against the archived baseline before each release (section 3) |
+| An HSTL output changes without anyone noticing | Automated comparison of every embedded tag and image against the archived baseline before each release (section 3). HSTL keeps running the baseline HPM.exe until a new build is approved (section 3.1). The existing HSTL tests stay locked and must pass before any release (section 3.2) |
 | HSTL staff face new prompts or a changed workflow | Existing installations are detected automatically and the setup screen is skipped. Names, paths and menus stay the same |
 | Other libraries' spreadsheets look very different from HSTL's (for example, a different catalog system or no label row) | Find out early (section 10, Q4). The mapping-from-sample-spreadsheet option and the configurable label-row marker are meant to cover this. Some layouts may need a later enhancement |
 | HSTL staff become the help desk for other libraries | Agree on support boundaries before any outside release (section 10, Q2) |
@@ -248,12 +272,12 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 
 1. **Approval to proceed.** May development time be spent on Phases 1–2, which have no visible change for HSTL? On Phases 3–5?
 2. **Support and ownership.** If another library adopts the tool, who supports it? Is HSTL willing to be named as the originator? Should outreach go through the NARA Office of Presidential Libraries or directly to individual libraries?
-3. **Distribution and licensing.** HPM is currently published on a personal GitHub account and marked with an MIT license in `pyproject.toml`. Is that acceptable for sharing with other libraries, or does NARA require a different home, license or review?
+3. **Distribution and licensing.** HPM is currently published on a personal GitHub account and marked with an MIT license in `pyproject.toml`. Is that acceptable for sharing with other libraries, or does NARA require a different home, license or review? Where should the generic edition's executables be published, so that they stay separate from HSTL's HPM.exe releases?
 4. **Pilot partner.** Is there a library HSTL already works with that might pilot this?
 
 **For archivists**
 
-5. **Baseline batch.** Which recent HSTL batch should serve as the reference for the "same output" check?
+5. **Baseline batch.** Which recent HSTL batch should serve as the reference for the "same output" check? Can its images be kept in the repository as test data, or must they stay in a folder HSTL controls?
 6. **Profile lock.** Should HSTL's profile be locked (read-only in Preferences), or editable by processors?
 7. **Credit line rule.** Today Credit is always "Harry S. Truman Library", whatever the spreadsheet says. Should that stay HSTL's rule? (It will remain the default either way.)
 8. **What generalizes.** Which HSTL practices are worth offering to other libraries as recommended defaults (for example, the restriction wording and the watermark rule), and which are purely local?
@@ -263,7 +287,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 ## 11. Next steps if approved
 
 1. Record the answers to section 10 in issue #59.
-2. Archive the reference HSTL batch outputs as the baseline.
+2. Archive the v1.9.3 HPM.exe and its checksum as the HSTL baseline, along with the reference batch outputs and the full test suite report produced with it.
 3. Open separate issues for Phases 1 and 2 (no visible change for HSTL), and start there.
 4. Revisit Phases 3–5 after Phase 2 is released and confirmed at HSTL.
 
