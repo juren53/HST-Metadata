@@ -1,0 +1,272 @@
+# PLAN: A Generic Photo Metadata System Based on HPM
+
+## D R A F T — for review by HSTL archivists and management
+
+**Last updated:** 2026-12-11 1037 CST
+**Tracking issue:** [#59 — Develop plan to create a generic photo metadata system based on HPM](https://github.com/juren53/HST-Metadata/issues/59)
+**Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x
+**Status:** Proposal only. No development work starts until HSTL archivists and management approve it.
+
+---
+
+## Contents
+
+1. [Summary](#1-summary)
+2. [Goals and non-goals](#2-goals-and-non-goals)
+3. [The HSTL guarantee](#3-the-hstl-guarantee)
+4. [Where HPM is HSTL-specific today](#4-where-hpm-is-hstl-specific-today)
+5. [Proposed approach: an institution profile](#5-proposed-approach-an-institution-profile)
+6. [First-time setup and Edit > Preferences](#6-first-time-setup-and-edit--preferences)
+7. [Options considered](#7-options-considered)
+8. [Phased roadmap](#8-phased-roadmap)
+9. [Risks](#9-risks)
+10. [Decisions needed from HSTL](#10-decisions-needed-from-hstl)
+11. [Next steps if approved](#11-next-steps-if-approved)
+
+---
+
+## 1. Summary
+
+HPM was built for the Harry S. Truman Library (HSTL) AV Archives. Its 8-step workflow is spreadsheet to CSV, Unicode cleanup, TIFF bit-depth conversion, IPTC metadata embedding, JPEG conversion, resizing and watermarking. That workflow is not unique to HSTL. Other NARA Presidential Libraries process archival photographs in much the same way.
+
+This plan proposes a way to let other libraries use HPM without a separate rewrite. The HSTL-specific parts (names, paths, the Credit line, the spreadsheet column mapping, the restriction and watermark rules) would move out of the program code and into a settings file called an **institution profile**. HSTL's profile would be built in and would reproduce today's behavior exactly. Another library would create its own profile the first time it starts the program, and could change it later under **Edit > Preferences**.
+
+**HSTL should see virtually no change.** Section 3 sets out how that is guaranteed and checked.
+
+---
+
+## 2. Goals and non-goals
+
+### Goals
+
+- Let any Presidential Library (or similar archive) set up HPM for its own institution without changing program code.
+- Remove hard-coded references to HSTL from the program logic (issue #59).
+- Collect institution details at first startup, save them in the system config file, and make them editable under **Edit > Preferences** (issue #59).
+- Keep one codebase, so fixes and improvements made for HSTL also benefit other libraries, and the reverse.
+
+### Non-goals
+
+- No change to HSTL's workflow, spreadsheets, output files or embedded metadata.
+- No new processing steps, file formats or metadata standards as part of this work.
+- No commitment by HSTL staff to support other libraries. That is a management decision (see section 10).
+- No hosted or web service. HPM stays a desktop application that processes images locally.
+
+---
+
+## 3. The HSTL guarantee
+
+Issue #59 sets the governing rule: **the new photo metadata system must not disrupt HSTL operations.**
+
+Every phase of this work must meet the following conditions before an HSTL release:
+
+1. **Same output.** A reference HSTL batch is processed with the current release and with the new build. For each image, the embedded metadata (an ExifTool dump of every tag) and the image files themselves must match. Only expected differences are allowed, such as processing timestamps and the program version string. Any other difference blocks the release.
+2. **No new prompts for HSTL staff.** If an existing HSTL installation is detected (existing HPM settings or the `~/.hstl_photo_framework` folder), the HSTL profile is selected automatically. The first-time setup screen does not appear.
+3. **Same names and places.** HSTL keeps the "HSTL Photo Metadata Framework" name, `C:\Data\HSTL_Batches`, its existing batches and batch registry, saved preferences (theme, zoom, data location) and log locations.
+4. **HSTL can stay put.** HSTL can stay on the current v1.9.x release until the archivists have tested a new build and approved it. The contingency procedure (`PROCEDURE_HPM-Manual-Contingency-Workflow.md`) is unaffected.
+5. **Phase by phase.** Each phase ships separately and is approved separately, so a problem can be found and rolled back before the next phase starts.
+
+---
+
+## 4. Where HPM is HSTL-specific today
+
+A review of the v1.9.3 source found the following HSTL-specific items. They fall into two groups: **cosmetic**, which only affects names and locations, and **policy**, which affects the metadata or images HPM produces.
+
+### 4.1 Identity and branding (cosmetic)
+
+| Item | Where | Current value |
+|---|---|---|
+| Application name, window title, About box | `gui/hstl_gui.py`, `gui/main_window.py`, `hstl_framework.py` | "HSTL Photo Framework" / "HSTL Photo Metadata Framework" |
+| Saved-settings key (Windows registry) | `QSettings("HSTL", "PhotoFramework")`, used in about 10 files | Organization "HSTL" |
+| Per-user config and log folder | `gui/hstl_gui.py`, `gui/main_window.py`, `utils/batch_registry.py` | `~/.hstl_photo_framework/` |
+| Taskbar app ID, single-instance lock file | `gui/hstl_gui.py` | `com.hstl.hpm`, `hstl_photo_framework.lock` |
+| Launcher, desktop shortcut, installer text | `launcher/` | "HSTL Photo Metadata System" |
+| Package name, file names | `pyproject.toml`, `hstl_framework.py`, `hstl_gui.py` | `hstl-photo-framework` |
+| Documentation | `docs/`, `README.md` | Written for HSTL staff |
+
+### 4.2 Default locations (cosmetic)
+
+| Item | Where | Current value |
+|---|---|---|
+| Default batch folder | `hstl_framework.py`, `gui/dialogs/new_batch_dialog.py`, `gui/dialogs/set_data_location_dialog.py` | `C:\Data\HSTL_Batches` |
+| Default project name | `config/settings.py` | `HSTL_Photo_Project` |
+
+### 4.3 Metadata and image policy (affects output)
+
+| Item | Where | Current behavior |
+|---|---|---|
+| **Credit line** | `gui/dialogs/step5_dialog.py` | IPTC Credit is always written as `Harry S. Truman Library`, whatever the spreadsheet says |
+| **Spreadsheet layout** | `g2c.py` | A row containing `HST - DRUPAL FIELDS` must appear in the first 5 rows. It marks the row that holds the field labels |
+| **Column-to-IPTC mapping** | `g2c.py` | Title → Headline; Accession Number → ObjectName; Restrictions → CopyrightNotice; Scopenote → Caption-Abstract; Related Collection → Source; Source Photographer → By-line; Institutional Creator → By-lineTitle |
+| **Required spreadsheet headers** | `config/settings.py`, `tools/file_manager.py` | The 7 HSTL field labels above |
+| **Date Created source columns** | `g2c.py` | Built from HSTL catalog export columns (`productionDate…`, falling back to `coverageStartDate…`) |
+| **Restriction rule** | `gui/dialogs/step8_dialog.py` | Watermark if CopyrightNotice contains "restricted" but not "unrestricted" |
+| **Watermark image** | `gui/Copyright_Watermark.png` | HSTL's watermark artwork, bundled with the program |
+
+### 4.4 Support and update channels (cosmetic, but matters for distribution)
+
+| Item | Where | Current value |
+|---|---|---|
+| Update check, self-update | `gui/main_window.py`, `utils/git_updater.py` | GitHub `juren53/HST-Metadata` releases |
+| Help menu links (User Guide, Changelog, Issue Tracker) | `gui/main_window.py` | Links into the `juren53/HST-Metadata` repository |
+
+### 4.5 Already generic
+
+Most of HPM already works for any institution: the 8-step pipeline, batch management, TIFF bit-depth conversion, Unicode and mojibake cleanup, JPEG conversion and resizing, the watermarking engine itself, logging, themes and the delivery package. These need no change beyond the items above.
+
+---
+
+## 5. Proposed approach: an institution profile
+
+### 5.1 What the profile holds
+
+An **institution profile** is one human-readable settings file (YAML, the format HPM already uses for configuration) that holds everything in section 4 that differs between libraries.
+
+| Section | Example settings |
+|---|---|
+| Identity | Full institution name, short code (for example `HSTL`), display name for the application |
+| Locations | Default batch folder |
+| Metadata defaults | Credit line; whether Credit always uses the profile value (HSTL's current behavior) or the spreadsheet's value when one is present |
+| Spreadsheet mapping | Marker text for the label row (for HSTL, `HST - DRUPAL FIELDS`), the column-label → IPTC field table, required headers, date source columns |
+| Restriction and watermark | Which field to check, which words mean "restricted" or "unrestricted", watermark image file, default opacity |
+| Support links | Where to check for updates, user guide, issue tracker (or none) |
+
+The HSTL profile would contain exactly the values the program uses today. That is what makes the guarantee in section 3 possible.
+
+Illustrative only. The final format would be settled during development:
+
+```yaml
+institution:
+  name: "Harry S. Truman Library"
+  short_code: "HSTL"
+  app_display_name: "HSTL Photo Metadata Framework"
+locations:
+  default_batch_folder: 'C:\Data\HSTL_Batches'
+metadata:
+  credit: "Harry S. Truman Library"
+  credit_overrides_spreadsheet: true
+spreadsheet:
+  label_row_marker: "HST - DRUPAL FIELDS"
+  field_map:
+    "Title": "Headline"
+    "Accession Number": "ObjectName"
+    "Restrictions": "CopyrightNotice"
+    # ...
+watermark:
+  check_field: "CopyrightNotice"
+  restricted_words: ["restricted"]
+  unrestricted_words: ["unrestricted"]
+  image: "Copyright_Watermark.png"
+  default_opacity: 0.30
+```
+
+### 5.2 Where it is stored
+
+- **System config file.** As issue #59 asks, the active profile is stored in the per-user config folder alongside HPM's other settings. HSTL keeps its existing folder.
+- **Per-batch record.** When a batch is created, a copy of the profile settings it used is saved with the batch (in its `project_config.yaml`). This records how each batch's metadata was produced, even if the profile changes later, which is good archival practice.
+- **Shareable file.** A profile can be exported to a file and imported on another workstation. A library sets it up once and gives the same file to every processor, so everyone produces consistent metadata.
+
+### 5.3 What does not go in the profile
+
+Processing settings that already live in HPM's configuration (JPEG quality, resize dimensions and similar) stay where they are. The profile only holds what differs between institutions.
+
+---
+
+## 6. First-time setup and Edit > Preferences
+
+### 6.1 First-time setup (new installations at other libraries)
+
+When no existing settings are found, a short setup screen asks for:
+
+1. **Institution**: full name and short code.
+2. **Credit line**: defaults to the institution name.
+3. **Default batch folder**: suggests `C:\Data\<short code>_Batches`.
+4. **Spreadsheet mapping**: choose one of:
+   - *Import a profile file* (recommended once a library has set one up),
+   - *Start from the HSTL mapping* and edit it, or
+   - *Map columns from a sample spreadsheet*: the user opens one of their own spreadsheets and matches each column to an IPTC field.
+5. **Watermark**: choose a watermark image and the words that mark a restricted image, or turn watermarking off.
+
+Every answer can be changed later.
+
+### 6.2 Edit > Preferences
+
+A Preferences dialog under the **Edit** menu, with one tab for each profile section, plus:
+
+- **Import profile…** and **Export profile…**
+- **Validate against a spreadsheet…**: checks a sample spreadsheet against the mapping before a batch is run.
+- A notice that changes apply to new batches only, and do not change batches already processed.
+
+HSTL users would see this dialog filled with HSTL's values. Whether HSTL wants the profile locked against accidental edits is listed as a decision in section 10.
+
+---
+
+## 7. Options considered
+
+| Option | Description | Impact on HSTL | Long-term cost | Recommendation |
+|---|---|---|---|---|
+| **A. Separate copy (fork)** | Copy HPM into a new project and strip out HSTL references there | None at first | High: two programs to maintain; fixes must be made twice and the copies drift apart | Not recommended |
+| **B. One codebase, institution profiles** | Make HPM itself configurable; HSTL becomes the built-in default profile | Very low, checked by the output comparison in section 3 | Low: one program, one set of fixes | **Recommended** |
+| **C. Generic engine plus thin HSTL edition** | Split HPM into a reusable library and a separate HSTL front-end | Moderate: a larger restructuring of HSTL's tool | Medium | Possible later if many libraries adopt it, but not as a first step |
+
+Option B gives other libraries the benefit of everything HSTL has already built and tested, and keeps HSTL's tool, process and outputs unchanged.
+
+---
+
+## 8. Phased roadmap
+
+Each phase is approved, built, compared against the reference batch (section 3) and released separately. Sizes are rough relative estimates for planning, not commitments.
+
+| Phase | Scope | Change visible to HSTL | Size |
+|---|---|---|---|
+| **0. Review** | This plan is reviewed by HSTL archivists and management. Open decisions (section 10) are answered. A reference HSTL batch is chosen and its outputs are archived as the baseline | None | Small |
+| **1. Groundwork** | Add the institution profile with HSTL values built in. Move names, default paths and the settings key behind it. Add the automated output comparison | None | Small to medium |
+| **2. Metadata policy** | Move the Credit line, spreadsheet mapping, required headers, date columns and restriction/watermark rules into the profile. Save a profile copy with each new batch | None. Output must be identical | Medium |
+| **3. Setup and Preferences** | First-time setup screen, Edit > Preferences dialog, profile import/export, spreadsheet validation | A new Preferences menu item | Medium |
+| **4. Generic edition** | Neutral product name and icon for non-HSTL installs, generic documentation and quick start, sample profile and spreadsheet, configurable update and help links | None. HSTL keeps its name | Medium |
+| **5. Pilot** | One other Presidential Library trials the generic edition on a small batch and gives feedback | None | Depends on the pilot library |
+
+HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: the mapping and Credit line could then be changed without a code release, if HSTL's catalog fields ever change.
+
+---
+
+## 9. Risks
+
+| Risk | Mitigation |
+|---|---|
+| An HSTL output changes without anyone noticing | Automated comparison of every embedded tag and image against the archived baseline before each release (section 3) |
+| HSTL staff face new prompts or a changed workflow | Existing installations are detected automatically and the setup screen is skipped. Names, paths and menus stay the same |
+| Other libraries' spreadsheets look very different from HSTL's (for example, a different catalog system or no label row) | Find out early (section 10, Q4). The mapping-from-sample-spreadsheet option and the configurable label-row marker are meant to cover this. Some layouts may need a later enhancement |
+| HSTL staff become the help desk for other libraries | Agree on support boundaries before any outside release (section 10, Q2) |
+| NARA IT or security approval rules differ between libraries (for example, unsigned executables or ExifTool installation) | Document requirements. HPM's existing portable and installer options are already designed for restricted Windows environments |
+| Watermark artwork or HSTL wording ends up in another library's images | The HSTL watermark image and Credit line are used only by the HSTL profile. The generic edition ships with no institution artwork |
+
+---
+
+## 10. Decisions needed from HSTL
+
+**For management**
+
+1. **Approval to proceed.** May development time be spent on Phases 1–2, which have no visible change for HSTL? On Phases 3–5?
+2. **Support and ownership.** If another library adopts the tool, who supports it? Is HSTL willing to be named as the originator? Should outreach go through the NARA Office of Presidential Libraries or directly to individual libraries?
+3. **Distribution and licensing.** HPM is currently published on a personal GitHub account and marked with an MIT license in `pyproject.toml`. Is that acceptable for sharing with other libraries, or does NARA require a different home, license or review?
+4. **Pilot partner.** Is there a library HSTL already works with that might pilot this?
+
+**For archivists**
+
+5. **Baseline batch.** Which recent HSTL batch should serve as the reference for the "same output" check?
+6. **Profile lock.** Should HSTL's profile be locked (read-only in Preferences), or editable by processors?
+7. **Credit line rule.** Today Credit is always "Harry S. Truman Library", whatever the spreadsheet says. Should that stay HSTL's rule? (It will remain the default either way.)
+8. **What generalizes.** Which HSTL practices are worth offering to other libraries as recommended defaults (for example, the restriction wording and the watermark rule), and which are purely local?
+
+---
+
+## 11. Next steps if approved
+
+1. Record the answers to section 10 in issue #59.
+2. Archive the reference HSTL batch outputs as the baseline.
+3. Open separate issues for Phases 1 and 2 (no visible change for HSTL), and start there.
+4. Revisit Phases 3–5 after Phase 2 is released and confirmed at HSTL.
+
+---
+
+*This is a planning document. It describes proposed work and makes no change to HPM.*
