@@ -2,7 +2,7 @@
 
 ## D R A F T — for review by HSTL archivists and management
 
-**Last updated:** 2026-12-11 1057 CST
+**Last updated:** 2026-12-11 1110 CST
 **Tracking issue:** [#59 — Develop plan to create a generic photo metadata system based on HPM](https://github.com/juren53/HST-Metadata/issues/59)
 **Applies to:** HPM (HSTL Photo Metadata Framework) v1.9.x
 **Status:** Proposal only. No development work starts until HSTL archivists and management approve it.
@@ -12,6 +12,7 @@
 ## Contents
 
 1. [Summary](#1-summary)
+   - 1.1 [Background](#11-background)
 2. [Goals and non-goals](#2-goals-and-non-goals)
 3. [The HSTL guarantee](#3-the-hstl-guarantee)
    - 3.1 [Compiled HPM.exe as the HSTL baseline and isolation boundary](#31-compiled-hpmexe-as-the-hstl-baseline-and-isolation-boundary)
@@ -34,6 +35,12 @@ HPM was built for the Harry S. Truman Library (HSTL) AV Archives. Its 8-step wor
 This plan proposes a way to let other libraries use HPM without a separate rewrite. The HSTL-specific parts (names, paths, the Credit line, the spreadsheet column mapping, the restriction and watermark rules) would move out of the program code and into a settings file called an **institution profile**. HSTL's profile would be built in and would reproduce today's behavior exactly. Another library would create its own profile the first time it starts the program, and could change it later under **Edit > Preferences**.
 
 **HSTL should see virtually no change.** Section 3 sets out how that is guaranteed and checked.
+
+### 1.1 Background
+
+This plan follows a telecon in which HPM was presented to archivists from the Presidential Libraries. Several expressed interest in how HPM might be used at other Presidential Libraries.
+
+Since then, HSTL AV archivists have held a telecon with archivists from the **Gerald R. Ford Presidential Library (GRFL)** to explore adapting HPM for GRFL's use. GRFL is therefore the most likely first library to try the generic edition (see Phase 5 in section 8 and question 4 in section 10). The exploration is at an early stage, and nothing has been agreed with GRFL.
 
 ---
 
@@ -260,7 +267,7 @@ Each phase is approved, built, compared against the reference batch (section 3) 
 | **2. Metadata policy** | Move the Credit line, spreadsheet mapping, required headers, date columns and restriction/watermark rules into the profile. Save a profile copy with each new batch | None. Output must be identical | Medium |
 | **3. Setup and Preferences** | First-time setup screen, Edit > Preferences dialog, profile import/export, spreadsheet validation | A new Preferences menu item | Medium |
 | **4. Generic edition** | Neutral product name and icon for non-HSTL installs, generic documentation and quick start, sample profile and spreadsheet, a placeholder thumbnail image (section 4.6), configurable update and help links | None. HSTL keeps its name | Medium |
-| **5. Pilot** | One other Presidential Library trials the generic edition on a small batch and gives feedback | None | Depends on the pilot library |
+| **5. Pilot** | One other Presidential Library trials the generic edition on a small batch and gives feedback. GRFL is the likely candidate (section 1.1) | None | Depends on the pilot library |
 
 HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: the mapping and Credit line could then be changed without a code release, if HSTL's catalog fields ever change.
 
@@ -272,7 +279,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 |---|---|
 | An HSTL output changes without anyone noticing | Automated comparison of every embedded tag and image against the archived baseline before each release (section 3). HSTL keeps running the baseline HPM.exe until a new build is approved (section 3.1). The existing HSTL tests stay locked and must pass before any release (section 3.2) |
 | HSTL staff face new prompts or a changed workflow | Existing installations are detected automatically and the setup screen is skipped. Names, paths and menus stay the same |
-| Other libraries' spreadsheets look very different from HSTL's (for example, a different catalog system or no label row) | Find out early (section 10, Q4). The mapping-from-sample-spreadsheet option and the configurable label-row marker are meant to cover this. Some layouts may need a later enhancement |
+| Other libraries' spreadsheets look very different from HSTL's (for example, a different catalog system or no label row) | Find out early: a GRFL sample spreadsheet is the first test (section 11, step 2). The mapping-from-sample-spreadsheet option and the configurable label-row marker are meant to cover this. Some layouts may need a later enhancement |
 | HSTL staff become the help desk for other libraries | Agree on support boundaries before any outside release (section 10, Q2) |
 | NARA IT or security approval rules differ between libraries (for example, unsigned executables or ExifTool installation) | Document requirements. HPM's existing portable and installer options are already designed for restricted Windows environments |
 | Watermark artwork, the Truman thumbnail or HSTL wording ends up in another library's files | The HSTL watermark image, the Truman-at-the-podium thumbnail and the Credit line are used only by the HSTL profile. The generic edition ships with no institution artwork |
@@ -286,7 +293,7 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 1. **Approval to proceed.** May development time be spent on Phases 1–2, which have no visible change for HSTL? On Phases 3–5?
 2. **Support and ownership.** If another library adopts the tool, who supports it? Is HSTL willing to be named as the originator? Should outreach go through the NARA Office of Presidential Libraries or directly to individual libraries?
 3. **Distribution and licensing.** HPM is currently published on a personal GitHub account and marked with an MIT license in `pyproject.toml`. Is that acceptable for sharing with other libraries, or does NARA require a different home, license or review? Where should the generic edition's executables be published, so that they stay separate from HSTL's HPM.exe releases?
-4. **Pilot partner.** Is there a library HSTL already works with that might pilot this?
+4. **Pilot partner.** GRFL has already explored adapting HPM with HSTL AV archivists (section 1.1). Should GRFL be invited to be the pilot library, and on what terms (for example, time HSTL staff can give, and how feedback and problems are reported)?
 
 **For archivists**
 
@@ -301,9 +308,10 @@ HSTL can stop after any phase. Phases 1 and 2 also benefit HSTL on their own: th
 ## 11. Next steps if approved
 
 1. Record the answers to section 10 in issue #59.
-2. Archive the v1.9.3 HPM.exe and its checksum as the HSTL baseline, along with the reference batch outputs and the full test suite report produced with it.
-3. Open separate issues for Phases 1 and 2 (no visible change for HSTL), and start there.
-4. Revisit Phases 3–5 after Phase 2 is released and confirmed at HSTL.
+2. If management agrees, ask GRFL for a sample spreadsheet (without restricted content) and a short description of its photo workflow. This tests the institution-profile approach against a second library's real data before development starts (see the spreadsheet risk in section 9).
+3. Archive the v1.9.3 HPM.exe and its checksum as the HSTL baseline, along with the reference batch outputs and the full test suite report produced with it.
+4. Open separate issues for Phases 1 and 2 (no visible change for HSTL), and start there.
+5. Revisit Phases 3–5 after Phase 2 is released and confirmed at HSTL.
 
 ---
 
