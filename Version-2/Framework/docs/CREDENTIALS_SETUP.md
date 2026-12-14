@@ -1,3 +1,5 @@
+> **Obsolete.** HPM stopped using Google Sheets in v0.1.7 (2026-01-16) and no longer needs any Google credentials. This guide is kept as a record; see [HISTORY_HPM-Google-Sheets-to-Excel.md](HISTORY_HPM-Google-Sheets-to-Excel.md).
+
 # Google Credentials Setup for Step 2
 
 Step 2 (CSV Conversion) requires Google API credentials to access Google Sheets.

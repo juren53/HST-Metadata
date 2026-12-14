@@ -1,6 +1,6 @@
 # HPM Glossary
 
-Updated: 2026-12-13 1846 CST
+Updated: 2026-12-13 1915 CST
 
 The terms HPM (HSTL Photo Metadata Framework) uses, with the meaning each has **in this project**. Some are archival or photo-metadata terms (IPTC field names in `code` style), some come from HPM's own code, folders and menus. For the full column-to-field table, see [DATA_DICTIONARY.md](DATA_DICTIONARY.md). For step-by-step use, see [USER_GUIDE.md](USER_GUIDE.md).
 
@@ -58,11 +58,11 @@ Terms are grouped by topic and sorted alphabetically within each group. *See als
 
 **CSV**: a plain-text table, one record per line. Step 2 writes the spreadsheet's metadata to `output/csv/export.csv`, and Steps 3 and 5 read it.
 
-**Excel spreadsheet**: the `.xlsx` workbook of metadata, one row per photo, that starts every batch. Step 1 copies it into `input/spreadsheet/`. (Early versions of HPM read a Google Sheet instead; that is gone.)
+**Excel spreadsheet**: the `.xlsx` workbook of metadata, one row per photo, that starts every batch. Step 1 copies it into `input/spreadsheet/`. (Until v0.1.7, January 2026, HPM read a Google Sheet instead; see Retired terms.)
 
 **`export.csv`**: the CSV Step 2 writes in `output/csv/`: one row per photo, with columns named after the IPTC fields plus `DateCreated`. Step 3 may correct it in place.
 
-**`g2c.py`**: the converter behind Step 2 ("Google to CSV", from when the source was a Google Sheet). Reads the Excel spreadsheet, finds the mapping row, builds `DateCreated` and writes `export.csv`.
+**`g2c.py`**: the converter behind Step 2. The name means "Google to CSV", from when the source was a Google Sheet (see Retired terms). Reads the Excel spreadsheet, finds the mapping row, builds `DateCreated` and writes `export.csv`.
 
 **Mapping row**: the spreadsheet row whose first cell contains `HST - DRUPAL FIELDS`. Its cells (`Title`, `Accession Number`, `Restrictions`, `Scopenote`, `Related Collection`, `Source Photographer`, `Institutional Creator`) tell `g2c.py` which column holds which field. HPM looks for it in rows 1–5, and every row after it is data. Step 1 rejects a spreadsheet without it.
 
@@ -72,21 +72,21 @@ Terms are grouped by topic and sorted alphabetically within each group. *See als
 
 ## The eight steps
 
-**Step 1, Excel spreadsheet preparation**: choose the batch's Excel spreadsheet. HPM checks it has a mapping row with the required labels and copies it to `input/spreadsheet/`.
+**Step 1, Excel spreadsheet preparation** (on screen: "Excel Spreadsheet Download"): choose the batch's Excel spreadsheet. HPM checks it has a mapping row with the required labels and copies it to `input/spreadsheet/`.
 
-**Step 2, CSV conversion**: `g2c.py` turns the spreadsheet into `output/csv/export.csv` and reports non-standard dates.
+**Step 2, CSV conversion** ("Create export.csv file"): `g2c.py` turns the spreadsheet into `output/csv/export.csv` and reports non-standard dates.
 
-**Step 3, Unicode filtering**: scans six text fields of `export.csv` (`Headline`, `Caption-Abstract`, `Source`, `By-line`, `By-lineTitle`, `CopyrightNotice`) for mojibake, and shows each problem record with a suggested fix. You accept the suggestion, type your own, or skip. *See also* Mojibake, ftfy.
+**Step 3, Unicode filtering** ("Test for Mojibake"): scans six text fields of `export.csv` (`Headline`, `Caption-Abstract`, `Source`, `By-line`, `By-lineTitle`, `CopyrightNotice`) for mojibake, and shows each problem record with a suggested fix. You accept the suggestion, type your own, or skip. *See also* Mojibake, ftfy.
 
-**Step 4, TIFF bit depth test and conversion**: finds 16-bit TIFFs in `input/tiff/` and converts them to 8-bit, **overwriting the originals**, keeping their DPI. 8-bit TIFFs are left alone. *See also* Bit depth.
+**Step 4, TIFF bit depth test and conversion** ("Test/Convert 16 Bit TIFFs"): finds 16-bit TIFFs in `input/tiff/` and converts them to 8-bit, **overwriting the originals**, keeping their DPI. 8-bit TIFFs are left alone. *See also* Bit depth.
 
-**Step 5, metadata embedding**: for each row of `export.csv`, copies `input/tiff/<accession number>.tif` to `output/tiff_processed/` and writes the 10 IPTC fields into the copy with ExifTool. Also copies versos. Writes a report to `reports/`. *See also* Missing image, Artifact record.
+**Step 5, metadata embedding** ("Metadata Embedding of TIFF images"): for each row of `export.csv`, copies `input/tiff/<accession number>.tif` to `output/tiff_processed/` and writes the 10 IPTC fields into the copy with ExifTool. Also copies versos. Writes a report to `reports/`. *See also* Missing image, Artifact record.
 
-**Step 6, JPEG conversion**: makes a JPEG from each processed TIFF in `output/jpeg/`, keeping the metadata. Default quality 85. Transparent areas become white.
+**Step 6, JPEG conversion** ("JPEG Conversion"): makes a JPEG from each processed TIFF in `output/jpeg/`, keeping the metadata. Default quality 85. Transparent areas become white.
 
-**Step 7, JPEG resizing**: shrinks each JPEG to fit inside an 800 × 800 pixel box (the default), keeping its shape and metadata, into `output/jpeg_resized/`. Quality 85 by default.
+**Step 7, JPEG resizing** ("JPEG Resizing"): shrinks each JPEG to fit inside an 800 × 800 pixel box (the default), keeping its shape and metadata, into `output/jpeg_resized/`. Quality 85 by default.
 
-**Step 8, watermarking**: puts the copyright watermark over every restricted JPEG and copies the rest unchanged, into `output/jpeg_watermarked/`. Default opacity 30 %. *See also* Restricted, Watermark.
+**Step 8, watermarking** ("Watermark Restricted JPEGs"): puts the copyright watermark over every restricted JPEG and copies the rest unchanged, into `output/jpeg_watermarked/`. Default opacity 30 %. *See also* Restricted, Watermark.
 
 **Artifact record**: a CSV row that is a leftover header or label rather than a photo, for example a row whose `ObjectName` is `Accession Number` or `Headline`. Step 5 skips it.
 
@@ -179,3 +179,23 @@ Terms are grouped by topic and sorted alphabetically within each group. *See als
 **Release**: a numbered version of HPM.exe on GitHub (latest v1.9.3). HSTL staff install a release; they do not run the source.
 
 **Test suite**: HPM's automated tests in `tests/` (unit, integration, GUI and acceptance), run with pytest before each release.
+
+## Retired terms
+
+Terms from October 2025 to January 2026, when HPM read its metadata from Google Sheets. They still appear in old notes, issues and commit messages. The full story, with links to the old code and documents, is in [HISTORY_HPM-Google-Sheets-to-Excel.md](HISTORY_HPM-Google-Sheets-to-Excel.md).
+
+**Client secret**: the file (`client_secret_*.json`) from a Google Cloud project that identified HPM to Google for sign-in. Each installation needed a copy next to the program. No longer used; `tools/cleanup_google_auth.py` deletes leftover copies. *See also* OAuth.
+
+**Drive conversion**: what HPM had to do when a Google link pointed to an Excel file stored in Google Drive rather than a native Google Sheet: make a Google Sheet copy through the Drive API before the Sheets API could read it. Failures here were a main reason for moving to Excel.
+
+**Excel migration**: the change from Google Sheets to Excel spreadsheets, released as v0.1.7 on 2026-01-16. The last Google-based release is tag `v0.1.5e`.
+
+**Google Form**: Google Forms integration (`form_generator.py`), added 2026-01-04 and retired with the Excel migration. Kept in `archive/Google_form/`.
+
+**Google Sheet** (or **Google Worksheet**): the spreadsheet in Google's online Sheets app that Step 1 used to point to by URL. Replaced by the Excel spreadsheet.
+
+**OAuth**: the Google sign-in HPM used to read Google Sheets: a browser sign-in the first time, then a saved token. HPM no longer signs in to any service. *See also* Client secret, Token.
+
+**Token**: the saved Google sign-in (`token_sheets.pickle`, `token_drive_sheets.pickle`). Deleting it forced a new sign-in, the usual fix for "403 The caller does not have permission".
+
+**`worksheet_url`**: the Step 1 setting that held the Google Sheet's URL in the batch configuration. Replaced by the Excel file path settings (`excel_source_path`, `excel_target_path`).
