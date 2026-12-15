@@ -79,7 +79,8 @@ When you create a new batch, HPM generates this directory structure automaticall
 - [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) - Step-by-step user guide for the GUI
 - [`docs/QUICKSTART.md`](docs/QUICKSTART.md) - Quick start reference
 - [`docs/CLI_REFERENCE.md`](docs/CLI_REFERENCE.md) - Command-line interface reference
-- [`docs/GLOSSARY.md`](docs/GLOSSARY.md) - Glossary of framework terminology
+- [`docs/GLOSSARY_HPM-domain.md`](docs/GLOSSARY_HPM-domain.md) - Glossary of HPM terms: archival records, IPTC fields, the eight steps, batches and folders, image and text encoding
+- [`docs/HISTORY_HPM-Google-Sheets-to-Excel.md`](docs/HISTORY_HPM-Google-Sheets-to-Excel.md) - Why HPM moved from Google Sheets to Excel spreadsheets (v0.1.7)
 - [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) - Data dictionary for metadata fields
 - [`docs/PROCEDURE_HPM-download-specific-version.md`](docs/PROCEDURE_HPM-download-specific-version.md) - How to download a specific version
 - [`docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md`](docs/PROCEDURE_HPM-Manual-Contingency-Workflow.md) - **DRAFT** contingency procedure for embedding metadata manually (GUI) or semi-automatically (CLI) when HPM is unavailable
