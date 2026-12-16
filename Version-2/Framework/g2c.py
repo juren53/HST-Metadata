@@ -240,13 +240,20 @@ def clean_dataframe_encoding(df):
     df_cleaned = df.copy()
 
     for column in df_cleaned.columns:
-        # Check if column contains string data
-        if df_cleaned[column].dtype == "object":
-            # Apply cleaning to each cell in the column
-            df_cleaned[column] = (
-                df_cleaned[column]
-                .astype(str)
-                .apply(lambda x: clean_encoding_artifacts(x) if x != "nan" else x)
+        series = df_cleaned[column]
+        # Text columns are object dtype on pandas 2.x and str/string dtype on pandas 3.x
+        is_text = pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series)
+        if is_text:
+            # Keep missing cells (NaN/None/pd.NA) missing instead of the string nan;
+            # non-missing values keep the previous str() conversion.
+            missing = series.isna()
+            df_cleaned[column] = pd.Series(
+                [
+                    float("nan") if is_missing else clean_encoding_artifacts(str(value))
+                    for value, is_missing in zip(series, missing)
+                ],
+                index=series.index,
+                dtype=object,
             )
 
     return df_cleaned
