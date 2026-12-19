@@ -529,8 +529,8 @@ def export_to_csv(df, output_file="export.csv"):
                 new_df.loc[idx, "DateCreated"] = date_value
 
                 # Track non-standard dates (partial or placeholder)
-                # Since idx starts at 3 and represents Excel row, display as idx + 1 for user-friendly numbering
-                row_num = idx + 1  # Convert to 1-based row number
+                # Excel row 1 is the header, so DataFrame index 0 is Excel row 2.
+                row_num = idx + 2
                 if date_value == "0000-00-00":
                     # Build reason from rejection reasons of both sources
                     # Use the most informative reason (prefer invalid over no data)
